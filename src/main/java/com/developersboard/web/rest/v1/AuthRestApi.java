@@ -12,6 +12,7 @@ import com.developersboard.shared.util.core.SecurityUtils;
 import com.developersboard.web.payload.request.LoginRequest;
 import com.developersboard.web.payload.response.JwtResponseBuilder;
 import com.developersboard.web.payload.response.LogoutResponse;
+import io.micrometer.observation.annotation.Observed;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -70,6 +71,7 @@ public class AuthRestApi {
    */
   @SecurityRequirements
   @Loggable(level = "debug")
+  @Observed(name = "auth.login", contextualName = "auth.login")
   @PostMapping(value = SecurityConstants.LOGIN)
   public ResponseEntity<JwtResponseBuilder> authenticateUser(
       @CookieValue(required = false) String refreshToken,
@@ -101,6 +103,7 @@ public class AuthRestApi {
    */
   @SecurityRequirements
   @Loggable(level = "error")
+  @Observed(name = "auth.refresh", contextualName = "auth.refresh")
   @GetMapping(value = SecurityConstants.REFRESH_TOKEN)
   public ResponseEntity<JwtResponseBuilder> refreshToken(
       @CookieValue String refreshToken, HttpServletRequest request) {
@@ -133,6 +136,7 @@ public class AuthRestApi {
    */
   @SecurityRequirements
   @Loggable(level = "warn")
+  @Observed(name = "auth.logout", contextualName = "auth.logout")
   @DeleteMapping(value = SecurityConstants.LOGOUT)
   public ResponseEntity<LogoutResponse> logout(
       HttpServletRequest request, HttpServletResponse response) {

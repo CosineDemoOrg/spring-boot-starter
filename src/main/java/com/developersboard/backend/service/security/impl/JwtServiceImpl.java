@@ -10,6 +10,7 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SecurityException;
+import io.micrometer.observation.annotation.Observed;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
@@ -49,6 +50,7 @@ public class JwtServiceImpl implements JwtService {
    * @return the token
    */
   @Override
+  @Observed(name = "jwt.generate", contextualName = "jwt.generate")
   public String generateJwtToken(final String username) {
     Validate.notBlank(username, UserConstants.BLANK_USERNAME);
 
@@ -63,6 +65,7 @@ public class JwtServiceImpl implements JwtService {
    * @return the token
    */
   @Override
+  @Observed(name = "jwt.generate.with-expiration", contextualName = "jwt.generate.with-expiration")
   public String generateJwtToken(final String username, final Date expiration) {
     Validate.notBlank(username, UserConstants.BLANK_USERNAME);
 
@@ -87,6 +90,7 @@ public class JwtServiceImpl implements JwtService {
    * @return the username
    */
   @Override
+  @Observed(name = "jwt.username", contextualName = "jwt.username")
   public String getUsernameFromToken(final String token) {
     Validate.notBlank(token, "Token cannot be blank");
 
@@ -103,6 +107,7 @@ public class JwtServiceImpl implements JwtService {
    * @return the jwt token
    */
   @Override
+  @Observed(name = "jwt.get", contextualName = "jwt.get")
   public String getJwtToken(final HttpServletRequest request, final boolean fromCookie) {
     if (fromCookie) {
       return getJwtFromCookie(request);
@@ -118,6 +123,7 @@ public class JwtServiceImpl implements JwtService {
    * @return if valid or not
    */
   @Override
+  @Observed(name = "jwt.validate", contextualName = "jwt.validate")
   public boolean isValidJwtToken(final String token) {
     var key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     try {

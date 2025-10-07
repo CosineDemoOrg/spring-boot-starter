@@ -11,6 +11,7 @@ import com.developersboard.enums.OperationStatus;
 import com.developersboard.shared.util.UserUtils;
 import com.developersboard.web.payload.request.SignUpRequest;
 import com.developersboard.web.payload.response.UserResponse;
+import io.micrometer.observation.annotation.Observed;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import java.util.Objects;
@@ -64,6 +65,7 @@ public class UserRestApi {
   @PageableAsQueryParam
   @PreAuthorize(AUTHORIZE)
   @Loggable(ignoreResponseData = true)
+  @Observed(name = "users.list", contextualName = "users.list")
   @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<Page<UserResponse>> getUsers(final Pageable page) {
 
@@ -78,6 +80,7 @@ public class UserRestApi {
    * @return if the operation is success
    */
   @PreAuthorize(AUTHORIZE)
+  @Observed(name = "users.enable", contextualName = "users.enable")
   @PutMapping(value = "/{publicId}/enable")
   public ResponseEntity<OperationStatus> enableUser(@PathVariable String publicId) {
     var userDto = userService.enableUser(publicId);
@@ -93,6 +96,7 @@ public class UserRestApi {
    * @return if the operation is success
    */
   @PreAuthorize(AUTHORIZE)
+  @Observed(name = "users.disable", contextualName = "users.disable")
   @PutMapping(value = "/{publicId}/disable", produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<OperationStatus> disableUser(@PathVariable String publicId) {
     var userDto = userService.disableUser(publicId);
@@ -108,6 +112,7 @@ public class UserRestApi {
    * @return if the operation is success
    */
   @PreAuthorize(AUTHORIZE)
+  @Observed(name = "users.delete", contextualName = "users.delete")
   @DeleteMapping(value = "/{publicId}", produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<OperationStatus> deleteUser(@PathVariable String publicId) {
     userService.deleteUser(publicId);
@@ -116,6 +121,7 @@ public class UserRestApi {
   }
 
   @Loggable
+  @Observed(name = "users.create", contextualName = "users.create")
   @PostMapping
   @SecurityRequirements
   public ResponseEntity<String> createUser(@Valid @RequestBody SignUpRequest signUpRequest) {

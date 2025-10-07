@@ -16,6 +16,7 @@ import com.developersboard.shared.dto.mapper.UserDtoMapper;
 import com.developersboard.shared.util.UserUtils;
 import com.developersboard.shared.util.core.ValidationUtils;
 import com.developersboard.web.payload.response.UserResponse;
+import io.micrometer.observation.annotation.Observed;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -68,6 +69,7 @@ public class UserServiceImpl implements UserService {
    */
   @Override
   @Transactional
+  @Observed(name = "users.saveOrUpdate", contextualName = "users.saveOrUpdate")
   public UserDto saveOrUpdate(final User user, final boolean isUpdate) {
     Validate.notNull(user, UserConstants.USER_MUST_NOT_BE_NULL);
     User persistedUser = isUpdate ? userRepository.saveAndFlush(user) : userRepository.save(user);
@@ -85,6 +87,7 @@ public class UserServiceImpl implements UserService {
    */
   @Override
   @Transactional
+  @Observed(name = "users.create", contextualName = "users.create")
   public @NonNull UserDto createUser(final UserDto userDto) {
     return createUser(userDto, Collections.emptySet());
   }
@@ -99,6 +102,7 @@ public class UserServiceImpl implements UserService {
    */
   @Override
   @Transactional
+  @Observed(name = "users.create.withRoles", contextualName = "users.create.withRoles")
   public @NonNull UserDto createUser(final UserDto userDto, final Set<RoleType> roleTypes) {
     Validate.notNull(userDto, UserConstants.USER_DTO_MUST_NOT_BE_NULL);
 
@@ -134,6 +138,7 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
+  @Observed(name = "users.findAll", contextualName = "users.findAll")
   public Page<UserResponse> findAll(Pageable pageable) {
     Page<User> usersPage = userRepository.findAll(pageable);
 
@@ -147,6 +152,7 @@ public class UserServiceImpl implements UserService {
    * @return the dataTablesOutput
    */
   @Override
+  @Observed(name = "users.getUsers", contextualName = "users.getUsers")
   public DataTablesOutput<UserResponse> getUsers(final DataTablesInput dataTablesInput) {
     return userRepository.findAll(dataTablesInput, UserUtils.getUserResponse());
   }
@@ -159,6 +165,7 @@ public class UserServiceImpl implements UserService {
    * @throws NullPointerException in case the given entity is {@literal null}
    */
   @Override
+  @Observed(name = "users.findById", contextualName = "users.findById")
   public UserDto findById(final Long id) {
     Validate.notNull(id, UserConstants.USER_ID_MUST_NOT_BE_NULL);
 
@@ -178,6 +185,7 @@ public class UserServiceImpl implements UserService {
    */
   @Override
   @Cacheable(CacheConstants.USERS)
+  @Observed(name = "users.findByPublicId", contextualName = "users.findByPublicId")
   public UserDto findByPublicId(final String publicId) {
     Validate.notNull(publicId, UserConstants.BLANK_PUBLIC_ID);
 
@@ -197,6 +205,7 @@ public class UserServiceImpl implements UserService {
    */
   @Override
   @Cacheable(CacheConstants.USERS)
+  @Observed(name = "users.findByUsername", contextualName = "users.findByUsername")
   public UserDto findByUsername(final String username) {
     Validate.notNull(username, UserConstants.BLANK_USERNAME);
 
@@ -216,6 +225,7 @@ public class UserServiceImpl implements UserService {
    */
   @Override
   @Cacheable(CacheConstants.USERS)
+  @Observed(name = "users.findByEmail", contextualName = "users.findByEmail")
   public UserDto findByEmail(final String email) {
     Validate.notNull(email, UserConstants.BLANK_EMAIL);
 
@@ -232,6 +242,7 @@ public class UserServiceImpl implements UserService {
    * @return List of users that failed to verify their email.
    */
   @Override
+  @Observed(name = "users.findAllNotEnabledAfterAllowedDays", contextualName = "users.findAllNotEnabledAfterAllowedDays")
   public List<UserDto> findAllNotEnabledAfterAllowedDays() {
     var date = LocalDateTime.now(clock).minusDays(UserConstants.DAYS_TO_ALLOW_ACCOUNT_ACTIVATION);
     List<User> expiredUsers = userRepository.findByEnabledFalseAndCreatedAtBefore(date);
@@ -247,6 +258,7 @@ public class UserServiceImpl implements UserService {
    * @throws NullPointerException in case the given entity is {@literal null}
    */
   @Override
+  @Observed(name = "users.getUserDetails", contextualName = "users.getUserDetails")
   public UserDetails getUserDetails(final String username) {
     Validate.notNull(username, UserConstants.BLANK_USERNAME);
 
@@ -262,6 +274,7 @@ public class UserServiceImpl implements UserService {
    * @throws NullPointerException in case the given entity is {@literal null}
    */
   @Override
+  @Observed(name = "users.existsByUsername", contextualName = "users.existsByUsername")
   public boolean existsByUsername(final String username) {
     Validate.notNull(username, UserConstants.BLANK_USERNAME);
     return userRepository.existsByUsernameOrderById(username);
@@ -276,6 +289,7 @@ public class UserServiceImpl implements UserService {
    * @throws NullPointerException in case the given entity is {@literal null}
    */
   @Override
+  @Observed(name = "users.existsByUsernameOrEmailAndEnabled", contextualName = "users.existsByUsernameOrEmailAndEnabled")
   public boolean existsByUsernameOrEmailAndEnabled(final String username, final String email) {
     Validate.notNull(username, UserConstants.BLANK_USERNAME);
     Validate.notNull(email, UserConstants.BLANK_EMAIL);
@@ -292,6 +306,7 @@ public class UserServiceImpl implements UserService {
    * @return if token is valid
    */
   @Override
+  @Observed(name = "users.isValidUsernameAndToken", contextualName = "users.isValidUsernameAndToken")
   public boolean isValidUsernameAndToken(final String username, final String token) {
     Validate.notNull(username, UserConstants.BLANK_USERNAME);
 
@@ -315,6 +330,7 @@ public class UserServiceImpl implements UserService {
         @CacheEvict(value = CacheConstants.USER_DETAILS, allEntries = true)
       })
   @Transactional
+  @Observed(name = "users.updateUser", contextualName = "users.updateUser")
   public UserDto updateUser(UserDto userDto, UserHistoryType userHistoryType) {
     Validate.notNull(userDto, UserConstants.USER_DTO_MUST_NOT_BE_NULL);
 
@@ -336,6 +352,7 @@ public class UserServiceImpl implements UserService {
         @CacheEvict(value = CacheConstants.USER_DETAILS, allEntries = true)
       })
   @Transactional
+  @Observed(name = "users.enableUser", contextualName = "users.enableUser")
   public UserDto enableUser(final String publicId) {
     Validate.notNull(publicId, UserConstants.BLANK_PUBLIC_ID);
 
@@ -365,6 +382,7 @@ public class UserServiceImpl implements UserService {
         @CacheEvict(value = CacheConstants.USER_DETAILS, allEntries = true)
       })
   @Transactional
+  @Observed(name = "users.disableUser", contextualName = "users.disableUser")
   public UserDto disableUser(final String publicId) {
     Validate.notNull(publicId, UserConstants.BLANK_PUBLIC_ID);
 
@@ -391,6 +409,7 @@ public class UserServiceImpl implements UserService {
         @CacheEvict(value = CacheConstants.USER_DETAILS, allEntries = true)
       })
   @Transactional
+  @Observed(name = "users.deleteUser", contextualName = "users.deleteUser")
   public void deleteUser(final String publicId) {
     ValidationUtils.validateInputsWithMessage(UserConstants.BLANK_PUBLIC_ID, publicId);
 

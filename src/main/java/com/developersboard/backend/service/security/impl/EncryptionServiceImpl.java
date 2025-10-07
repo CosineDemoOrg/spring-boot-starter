@@ -2,6 +2,7 @@ package com.developersboard.backend.service.security.impl;
 
 import com.developersboard.backend.service.security.EncryptionService;
 import com.developersboard.exception.EncryptionException;
+import io.micrometer.observation.annotation.Observed;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
@@ -67,6 +68,7 @@ public class EncryptionServiceImpl implements EncryptionService {
    * @return the encrypted text
    */
   @Override
+  @Observed(name = "crypto.encrypt", contextualName = "crypto.encrypt")
   public String encrypt(final String text) {
     try {
       if (StringUtils.isBlank(text)) {
@@ -104,6 +106,7 @@ public class EncryptionServiceImpl implements EncryptionService {
    * @return the decrypted uri
    */
   @Override
+  @Observed(name = "crypto.decrypt", contextualName = "crypto.decrypt")
   public String decrypt(final String encryptedText) {
     try {
       if (StringUtils.isBlank(encryptedText)) {
